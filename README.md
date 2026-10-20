@@ -72,3 +72,54 @@ Document the source, geography, and year of the emissions factor. Treat the outp
 ## Status
 
 Early scaffold — implementation will be added incrementally.
+
+## Required IoT Hardware and Components
+
+### 1. Main Controller
+- ESP32 Development Board — sensor data collection, load control, and Wi-Fi communication.
+
+### 2. Energy Monitoring
+- INA219 Voltage and Current Sensor — measures DC voltage and current within its rated range.
+- Regulated 5V/12V DC Power Supply — powers the prototype and compatible loads.
+
+### 3. Environmental and Occupancy Sensors
+- BME280 — temperature and humidity measurement.
+- BH1750 — ambient light measurement in lux.
+- PIR Motion Sensor — motion-based occupancy indication.
+
+### 4. Low-Voltage Experimental Loads
+- DC Fan — controllable electrical load.
+- LED Module or LED Strip — lighting load.
+- Small DC Motor — additional experimental load.
+
+### 5. Load Control and Circuit Components
+- Logic-Level MOSFET Driver Modules — control compatible DC loads.
+- Flyback Diodes — protection for inductive loads where required.
+- Breadboard, jumper wires, resistors, and connectors.
+
+### 6. Optional Data Logging and Display
+- MicroSD Card Module and microSD Card — local data backup.
+- I2C OLED Display — local readings and device status.
+
+### 7. Assembly and Testing Accessories
+- USB Cable for ESP32 programming.
+- Multimeter for voltage and continuity checks.
+- Suitable enclosure or mounting base.
+- Compatible power connectors and wiring.
+
+### 8. Software and Communication
+- Arduino IDE or PlatformIO — ESP32 firmware development.
+- MQTT — IoT telemetry communication.
+- Python and FastAPI — backend and prediction APIs.
+- PostgreSQL — sensor data and experiment storage.
+- Scikit-learn — K-Means, regression, and Naive Bayes.
+- PyTorch or TensorFlow — ANN and CNN experiments.
+- React or another frontend framework — monitoring dashboard.
+
+### Hardware Safety Notes
+- The prototype is designed for low-voltage DC operation; do not connect homemade circuitry directly to mains electricity.
+- Verify voltage, current, sensor compatibility, and driver ratings before connecting components.
+- Select a power sensor suitable for the actual load current.
+- Never drive a motor directly from an ESP32 GPIO pin.
+- Optional components and final ratings will depend on the selected circuit design.
+
