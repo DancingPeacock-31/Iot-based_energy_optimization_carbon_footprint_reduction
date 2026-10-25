@@ -4,3 +4,8 @@ pydantic
 paho-mqtt
 psycopg[binary]
 python-dotenv
+
+SQLAlchemy
+alembic
+pytest
+pytest-cov

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+.venv/
+venv/
+
+# Test and coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+
+# Environment secrets
+.env
+.env.*
+
+# macOS
+.DS_Store
+# Local recovery backups (keep files on disk, exclude from Git)
+*.bak
+*.duplicate-backup
+*.before_*
+*.before-*
