@@ -1,32 +1,117 @@
-# React + TypeScript + Vite
+# EnergyFlow Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The EnergyFlow frontend is a React and TypeScript dashboard for monitoring energy consumption, viewing carbon-emission estimates, exploring optimization recommendations, and accessing machine-learning insights from the FastAPI backend.
 
-Currently, two official plugins are available:
+## Technology Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React
+- TypeScript
+- Vite
+- Recharts
+- Lucide React
+- CSS
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The dashboard includes:
 
-## Expanding the Oxlint configuration
+- Dashboard overview and energy metrics.
+- Device management.
+- Sensor-reading visualization.
+- Energy-consumption analysis.
+- Carbon-emission summaries.
+- Optimization scenarios and recommendations.
+- Power prediction and forecasting.
+- Anomaly detection.
+- Reports and data export.
+- Settings and backend connectivity status.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Requirements
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+- Node.js
+- npm
+- Running EnergyFlow FastAPI backend.
+- PostgreSQL configured through the backend.
+
+## Installation
+
+From the project root:
+
+```bash
+cd frontend
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Run the Development Server
+
+```bash
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:5173
+```
+
+## Production Build
+
+```bash
+npm run build
+```
+
+Vite generates the production build in the `dist/` directory.
+
+## Backend Connection
+
+The frontend communicates with the FastAPI backend.
+
+Default local backend address:
+
+```text
+http://127.0.0.1:8002
+```
+
+Start the backend separately before testing dashboard features that require API data.
+
+## Project Structure
+
+```text
+frontend/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── App.tsx
+│   ├── App.css
+│   ├── index.css
+│   └── main.tsx
+├── index.html
+├── package.json
+├── package-lock.json
+└── vite.config.ts
+```
+
+## Data and Integration Notes
+
+- Dashboard values depend on the backend API responses.
+- Historical and synthetic data must not be presented as live ESP32 readings.
+- Optimization results are estimates until validated with physical measurements.
+- MQTT-based live device communication is a planned integration milestone.
+
+## Development
+
+To check the frontend build:
+
+```bash
+npm run build
+```
+
+To start the local development server:
+
+```bash
+npm run dev
+```
+
+---
+
+Part of the EnergyFlow IoT-Based Energy Optimization and Carbon Footprint Reduction System.
