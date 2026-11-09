@@ -1,0 +1,55 @@
+{
+  "model": "K-Means",
+  "dataset": "UCI Appliances Energy Prediction",
+  "dataset_path": "data/processed/appliances_energy_processed.csv",
+  "input_rows": 19735,
+  "rows_used": 19735,
+  "features": [
+    "Appliances",
+    "lights",
+    "T1",
+    "T2",
+    "T3",
+    "T_out",
+    "RH_1",
+    "RH_2",
+    "RH_out",
+    "hour",
+    "day_of_week"
+  ],
+  "candidate_silhouette_scores": {
+    "2": 0.24359,
+    "3": 0.19683,
+    "4": 0.20797,
+    "5": 0.16754,
+    "6": 0.15649
+  },
+  "selected_cluster_count": 2,
+  "selected_silhouette_score": 0.24359,
+  "cluster_profiles": [
+    {
+      "cluster_id": 0,
+      "pattern": "High consumption",
+      "observations": 5976,
+      "average_power_w": 120.41,
+      "median_power_w": 80.0,
+      "maximum_power_w": 910.0,
+      "average_lights_w": 3.07
+    },
+    {
+      "cluster_id": 1,
+      "pattern": "Low consumption",
+      "observations": 13759,
+      "average_power_w": 87.83,
+      "median_power_w": 60.0,
+      "maximum_power_w": 1080.0,
+      "average_lights_w": 4.12
+    }
+  ],
+  "limitations": [
+    "Clusters describe patterns in this historical building dataset.",
+    "Cluster names are assigned by average appliance power.",
+    "Clustering does not prove that a pattern is wasteful.",
+    "Hardware-only measurements are not present in this dataset."
+  ]
+}

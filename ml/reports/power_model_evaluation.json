@@ -1,0 +1,55 @@
+{
+  "dataset_id": 3,
+  "source": "UCI Appliances Energy Prediction",
+  "target": "Appliances power",
+  "target_units": "watts",
+  "rows_used": 19735,
+  "training_rows": 15788,
+  "testing_rows": 3947,
+  "split": "chronological 80/20",
+  "features": [
+    "hour",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "T1",
+    "RH_1",
+    "T2",
+    "RH_2",
+    "T3",
+    "RH_3",
+    "T4",
+    "RH_4",
+    "T5",
+    "RH_5",
+    "T6",
+    "RH_6",
+    "T7",
+    "RH_7",
+    "T8",
+    "RH_8",
+    "T9",
+    "RH_9",
+    "T_out",
+    "Press_mm_hg",
+    "RH_out",
+    "Windspeed",
+    "Visibility",
+    "Tdewpoint"
+  ],
+  "metrics": {
+    "linear_regression": {
+      "MAE_W": 50.23106953476261,
+      "RMSE_W": 85.95990475043573,
+      "R2": 0.10845888098867473
+    },
+    "random_forest": {
+      "MAE_W": 164.02723364967474,
+      "RMSE_W": 204.26057219625798,
+      "R2": -4.034062640730835
+    }
+  },
+  "selected_model": "linear_regression",
+  "selection_metric": "lowest test RMSE",
+  "caveat": "Evaluation is on a later time period from the same dataset. Performance on future hardware or other buildings is not guaranteed."
+}

@@ -1,0 +1,23 @@
+{
+  "dataset_id": 3,
+  "model": "Lag-based Linear Regression",
+  "target": "next appliance power reading",
+  "target_units": "watts",
+  "forecast_horizon": "one 10-minute step",
+  "split": "chronological",
+  "training_rows": 15785,
+  "testing_rows": 3947,
+  "features": [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "hour",
+    "day_of_week"
+  ],
+  "metrics": {
+    "MAE_W": 26.982288615391546,
+    "RMSE_W": 60.68913756226644,
+    "R2": 0.5556026517822541
+  },
+  "caveat": "Performance is measured on a later period from the same building dataset. Generalization to other buildings and hardware is not established."
+}

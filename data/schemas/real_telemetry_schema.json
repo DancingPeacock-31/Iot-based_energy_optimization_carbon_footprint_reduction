@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "description": "CSV contract for real ESP32 IoT telemetry",
+  "data_source": "real_hardware",
+  "time_reference": {
+    "field": "elapsed_seconds",
+    "unit": "seconds",
+    "origin": "ESP32 startup",
+    "rtc_required": false,
+    "note": "Elapsed time resets after device reboot; millis() rollover must be handled."
+  },
+  "fields": {
+    "elapsed_seconds": {
+      "type": "number",
+      "unit": "s",
+      "required": true,
+      "nullable": false
+    },
+    "device_id": {
+      "type": "string",
+      "required": true,
+      "nullable": false
+    },
+    "ambient_temperature_c": {
+      "type": "number",
+      "unit": "degC",
+      "required": true,
+      "nullable": true
+    },
+    "humidity_pct": {
+      "type": "number",
+      "unit": "percent",
+      "required": true,
+      "nullable": true
+    },
+    "light_lux": {
+      "type": "number",
+      "unit": "lux",
+      "required": true,
+      "nullable": true
+    },
+    "pir_motion": {
+      "type": "integer",
+      "allowed_values": [0, 1],
+      "required": true,
+      "nullable": true
+    },
+    "bus_voltage_v": {
+      "type": "number",
+      "unit": "V",
+      "required": true,
+      "nullable": true
+    },
+    "current_ma": {
+      "type": "number",
+      "unit": "mA",
+      "required": true,
+      "nullable": true
+    },
+    "power_w": {
+      "type": "number",
+      "unit": "W",
+      "required": true,
+      "nullable": true
+    },
+    "energy_wh": {
+      "type": "number",
+      "unit": "Wh",
+      "required": true,
+      "nullable": true
+    },
+    "fan_on": {
+      "type": "integer",
+      "allowed_values": [0, 1],
+      "required": true,
+      "nullable": true
+    },
+    "led_on": {
+      "type": "integer",
+      "allowed_values": [0, 1],
+      "required": true,
+      "nullable": true
+    },
+    "operating_state": {
+      "type": "string",
+      "required": true,
+      "nullable": true
+    }
+  },
+  "missing_value_policy": {
+    "csv_representation": "",
+    "rule": "Use an empty field for unavailable or invalid sensor measurements. Never replace missing sensor values with zero automatically."
+  }
+}

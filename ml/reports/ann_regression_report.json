@@ -1,0 +1,31 @@
+{
+  "dataset": "appliances_energy_processed.csv",
+  "split": "chronological 80/20",
+  "results": [
+    {
+      "model": "ANN / MLP Regressor",
+      "mae_w": 26.948958483950125,
+      "rmse_w": 59.77945387047575,
+      "r2": 0.5688251576514851,
+      "train_rows": 15785,
+      "test_rows": 3947,
+      "features": [
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "hour",
+        "day_of_week"
+      ],
+      "target": "Appliances",
+      "hidden_layer_sizes": [
+        64,
+        32
+      ],
+      "iterations": 331,
+      "training_seconds": 8.05,
+      "converged_before_max_iter": true,
+      "warnings": []
+    }
+  ],
+  "warning": "Historical UCI dataset results do not establish performance on other buildings or hardware. Compare with existing models using the same test period."
+}

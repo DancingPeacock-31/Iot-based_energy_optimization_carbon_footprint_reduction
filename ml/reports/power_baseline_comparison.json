@@ -1,0 +1,62 @@
+{
+  "dataset": "appliances_energy_processed.csv",
+  "target": "Appliances power",
+  "units": "watts",
+  "forecast_horizon": "one 10-minute step",
+  "split": "chronological 80/20",
+  "features": [
+    "lag_1",
+    "lag_2",
+    "lag_3",
+    "hour",
+    "day_of_week"
+  ],
+  "results": [
+    {
+      "model": "Gradient Boosting",
+      "error_mae_w": 25.870591537387693,
+      "large_error_penalty_rmse_w": 58.86767890752932,
+      "explained_variation_r2": 0.5818776797445346,
+      "training_rows": 15785,
+      "testing_rows": 3947
+    },
+    {
+      "model": "Persistence",
+      "error_mae_w": 26.650620724600962,
+      "large_error_penalty_rmse_w": 66.43763970519394,
+      "explained_variation_r2": 0.4674285057669483,
+      "training_rows": 15785,
+      "testing_rows": 3947
+    },
+    {
+      "model": "Lag Linear Regression",
+      "error_mae_w": 26.982288615391525,
+      "large_error_penalty_rmse_w": 60.68913756226642,
+      "explained_variation_r2": 0.5556026517822543,
+      "training_rows": 15785,
+      "testing_rows": 3947
+    },
+    {
+      "model": "Random Forest",
+      "error_mae_w": 27.09050048361106,
+      "large_error_penalty_rmse_w": 61.045038559280876,
+      "explained_variation_r2": 0.5503751853526829,
+      "training_rows": 15785,
+      "testing_rows": 3947
+    },
+    {
+      "model": "Decision Tree",
+      "error_mae_w": 28.24385182599059,
+      "large_error_penalty_rmse_w": 64.35762082882663,
+      "explained_variation_r2": 0.5002538138246613,
+      "training_rows": 15785,
+      "testing_rows": 3947
+    }
+  ],
+  "metric_guide": {
+    "error_mae_w": "Lower is better; average absolute prediction error.",
+    "large_error_penalty_rmse_w": "Lower is better; gives larger errors more weight.",
+    "explained_variation_r2": "Higher is better; 1 is perfect, 0 matches a mean-value baseline, and negative values indicate worse performance than that mean-value baseline."
+  },
+  "warning": "Results use historical UCI data and do not establish performance on other buildings or physical IoT hardware."
+}

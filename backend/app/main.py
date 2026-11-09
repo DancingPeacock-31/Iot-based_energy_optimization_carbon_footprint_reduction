@@ -1,4 +1,10 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
+from app.api.routes.optimization_engine import router as optimization_engine_router
+from app.api.routes.usage_clustering import router as usage_clustering_router
+from app.api.routes.anomaly_detection import router as anomaly_detection_router
+from app.api.routes.daily_summary import router as daily_summary_router
+from app.api.routes.carbon_emissions import router as carbon_router
+from app.api.routes.power_prediction import router as power_prediction_router
 from sqlalchemy import select, func, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -30,6 +36,27 @@ app = FastAPI(
         "and carbon emissions tracking."
     ),
 )
+
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+app.include_router(carbon_router)
+app.include_router(optimization_engine_router)
+app.include_router(anomaly_detection_router)
+app.include_router(usage_clustering_router)
+app.include_router(daily_summary_router)
+app.include_router(power_prediction_router)
 
 
 @app.get("/")

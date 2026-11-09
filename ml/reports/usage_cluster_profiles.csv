@@ -1,0 +1,3 @@
+cluster_id,consumption_pattern,observations,average_power_w,median_power_w,maximum_power_w,average_lights_w
+0,High consumption,5976,120.4066265060241,80.0,910,3.0655957161981258
+1,Low consumption,13759,87.83051093829494,60.0,1080,4.121665818736827

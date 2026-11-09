@@ -1,0 +1,35 @@
+{
+  "model": "Isolation Forest",
+  "dataset": "UCI Appliances Energy Prediction",
+  "input_rows": 19735,
+  "rows_used": 19735,
+  "training_rows": 15788,
+  "test_rows": 3947,
+  "features": [
+    "Appliances",
+    "lights",
+    "T1",
+    "T2",
+    "T3",
+    "T_out",
+    "RH_1",
+    "RH_2",
+    "RH_out"
+  ],
+  "contamination_setting": 0.03,
+  "test_anomalies_flagged": 2074,
+  "test_anomaly_percentage": 52.546,
+  "test_score_min": -0.16435018162056658,
+  "test_score_max": 0.18195496077166973,
+  "train_score_min": -0.11860136981910563,
+  "train_score_max": 0.19176428893761988,
+  "all_rows_flagged": 593,
+  "all_rows_anomaly_percentage": 3.005,
+  "evaluation_note": "The dataset has no verified anomaly labels. These are unsupervised outlier flags, not measured fault-detection accuracy. The later 20% is evaluated using a model fitted on the earlier 80%; the final deployable model is then refitted on all rows.",
+  "limitations": [
+    "Unusual does not automatically mean faulty or wasteful.",
+    "Flags should be reviewed in context before taking action.",
+    "The contamination setting controls the expected outlier proportion.",
+    "Performance on future IoT hardware has not been established."
+  ]
+}

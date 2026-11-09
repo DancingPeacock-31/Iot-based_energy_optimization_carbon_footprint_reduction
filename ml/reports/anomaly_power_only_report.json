@@ -1,0 +1,12 @@
+{
+  "model": "IsolationForest",
+  "features": [
+    "Appliances"
+  ],
+  "contamination_setting": 0.03,
+  "rows_used": 19735,
+  "rows_flagged_on_training_data": 586,
+  "training_anomaly_percentage": 2.969,
+  "model_file": "ml/models/appliance_power_anomaly_model.joblib",
+  "limitations": "Unsupervised outlier flags, not verified equipment faults. Appliances represents power in watts in the source dataset."
+}

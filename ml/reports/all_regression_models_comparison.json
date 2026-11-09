@@ -1,0 +1,59 @@
+{
+  "dataset": "UCI Appliances Energy Prediction",
+  "ranking_metric": "MAE in watts; lower is better",
+  "results": [
+    {
+      "model": "Gradient Boosting",
+      "mae_w": 25.870591537387693,
+      "rmse_w": 58.86767890752932,
+      "r2": 0.5818776797445346,
+      "training_seconds": 1.24,
+      "train_rows": 15785,
+      "test_rows": 3947
+    },
+    {
+      "model": "ANN / MLP Regressor",
+      "mae_w": 26.948958483950125,
+      "rmse_w": 59.77945387047575,
+      "r2": 0.5688251576514851,
+      "training_seconds": 8.05,
+      "train_rows": 15785,
+      "test_rows": 3947
+    },
+    {
+      "model": "Lag Linear Regression",
+      "mae_w": 26.982288615391525,
+      "rmse_w": 60.68913756226642,
+      "r2": 0.5556026517822543,
+      "training_seconds": 0.07,
+      "train_rows": 15785,
+      "test_rows": 3947
+    },
+    {
+      "model": "Random Forest",
+      "mae_w": 27.09050048361106,
+      "rmse_w": 61.045038559280876,
+      "r2": 0.5503751853526828,
+      "training_seconds": 0.86,
+      "train_rows": 15785,
+      "test_rows": 3947
+    },
+    {
+      "model": "Decision Tree",
+      "mae_w": 28.24385182599059,
+      "rmse_w": 64.35762082882663,
+      "r2": 0.5002538138246613,
+      "training_seconds": 0.03,
+      "train_rows": 15785,
+      "test_rows": 3947
+    },
+    {
+      "model": "1D CNN Regressor",
+      "mae_w": 31.467992782592773,
+      "rmse_w": 62.70953353121936,
+      "r2": 0.5255213975906372,
+      "training_seconds": 35.71
+    }
+  ],
+  "caveat": "Historical dataset results only. The CNN uses 30 power readings, while the other models use three lag values and time features. Performance on other buildings and hardware is not established."
+}

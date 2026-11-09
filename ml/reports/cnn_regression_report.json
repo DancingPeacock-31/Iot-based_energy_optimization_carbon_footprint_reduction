@@ -1,0 +1,26 @@
+{
+  "dataset": "appliances_energy_processed.csv",
+  "results": [
+    {
+      "model": "1D CNN Regressor",
+      "mae_w": 31.467992782592773,
+      "rmse_w": 62.70953353121936,
+      "r2": 0.5255213975906372,
+      "window_readings": 30,
+      "window_minutes": 300,
+      "forecast_horizon_minutes": 10,
+      "train_sequences": 15758,
+      "test_sequences": 3947,
+      "raw_train_cutoff_index": 15788,
+      "epochs_completed": 100,
+      "training_seconds": 35.71,
+      "features": [
+        "Appliances"
+      ],
+      "target": "Appliances",
+      "scaler_fit": "training period only",
+      "split": "chronological 80/20"
+    }
+  ],
+  "warning": "CNN uses 30 consecutive power readings; its metrics should be compared cautiously with models using different input features. Historical dataset results do not establish performance on other buildings or hardware."
+}

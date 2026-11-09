@@ -40,3 +40,30 @@ frontend/build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Python virtual environments and cache
+.venv/
+.venv-*/
+.venv-tf/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node dependencies and build output
+node_modules/
+dist/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Temporary backups
+*_backup*/
+*.bak
+*.backup
+*.before_*
+
+# macOS
+.DS_Store
