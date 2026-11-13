@@ -3952,3 +3952,137 @@ def test_create_carbon_emission_returns_503_on_database_error(client):
     assert response.json()["detail"] == "Unable to create carbon emission"
     fake_session.rollback.assert_called_once()
     fake_session.commit.assert_not_called()
+
+
+def test_create_sensor_reading_persists_telemetry(client):
+    payload = {
+        "recorded_at": "2026-11-13T10:00:00",
+        "data_source": "synthetic",
+        "voltage_v": 230.0,
+        "current_a": 0.5,
+        "power_w": 115.0,
+        "energy_wh": 15.5,
+        "temperature_c": 24.5,
+        "humidity_pct": 45.0,
+        "fan_pwm_pct": 30.0,
+        "original_record": {
+            "test_marker": "real-db-sensor-post"
+        },
+    }
+
+    create_response = client.post(
+        "/sensor-readings",
+        json=payload,
+    )
+
+    assert create_response.status_code == 201, create_response.text
+
+    created = create_response.json()
+    reading_id = created["reading_id"]
+
+    assert created["data_source"] == "synthetic"
+    assert created["voltage_v"] == 230.0
+    assert created["current_a"] == 0.5
+    assert created["power_w"] == 115.0
+    assert created["energy_wh"] == 15.5
+    assert created["temperature_c"] == 24.5
+    assert created["humidity_pct"] == 45.0
+    assert created["fan_pwm_pct"] == 30.0
+
+    get_response = client.get(f"/sensor-readings/{reading_id}")
+
+    assert get_response.status_code == 200, get_response.text
+
+    persisted = get_response.json()
+
+    assert persisted["reading_id"] == reading_id
+    assert persisted["power_w"] == 115.0
+    assert persisted["energy_wh"] == 15.5
+    assert persisted["original_record"]["test_marker"] == "real-db-sensor-post"
+
+
+
+def test_update_sensor_reading_rejects_negative_power(client):
+    create_response = client.post(
+        "/sensor-readings",
+        json={
+            "recorded_at": "2026-11-13T10:05:00",
+            "data_source": "synthetic",
+            "power_w": 100.0,
+        },
+    )
+
+    assert create_response.status_code == 201, create_response.text
+    reading_id = create_response.json()["reading_id"]
+
+    response = client.patch(
+        f"/sensor-readings/{reading_id}",
+        json={"power_w": -1.0},
+    )
+
+    assert response.status_code == 422, response.text
+
+
+def test_update_sensor_reading_rejects_humidity_above_100(client):
+    create_response = client.post(
+        "/sensor-readings",
+        json={
+            "recorded_at": "2026-11-13T10:05:00",
+            "data_source": "synthetic",
+            "humidity_pct": 45.0,
+        },
+    )
+
+    assert create_response.status_code == 201, create_response.text
+    reading_id = create_response.json()["reading_id"]
+
+    response = client.patch(
+        f"/sensor-readings/{reading_id}",
+        json={"humidity_pct": 101.0},
+    )
+
+    assert response.status_code == 422, response.text
+
+
+def test_update_sensor_reading_persists_telemetry(client):
+    create_response = client.post(
+        "/sensor-readings",
+        json={
+            "recorded_at": "2026-11-13T10:05:00",
+            "data_source": "synthetic",
+            "power_w": 100.0,
+            "energy_wh": 10.0,
+        },
+    )
+
+    assert create_response.status_code == 201, create_response.text
+
+    reading_id = create_response.json()["reading_id"]
+
+    patch_response = client.patch(
+        f"/sensor-readings/{reading_id}",
+        json={
+            "power_w": 125.0,
+            "energy_wh": 12.5,
+            "temperature_c": 26.0,
+        },
+    )
+
+    assert patch_response.status_code == 200, patch_response.text
+
+    updated = patch_response.json()
+
+    assert updated["reading_id"] == reading_id
+    assert updated["power_w"] == 125.0
+    assert updated["energy_wh"] == 12.5
+    assert updated["temperature_c"] == 26.0
+
+    get_response = client.get(f"/sensor-readings/{reading_id}")
+
+    assert get_response.status_code == 200, get_response.text
+
+    persisted = get_response.json()
+
+    assert persisted["power_w"] == 125.0
+    assert persisted["energy_wh"] == 12.5
+    assert persisted["temperature_c"] == 26.0

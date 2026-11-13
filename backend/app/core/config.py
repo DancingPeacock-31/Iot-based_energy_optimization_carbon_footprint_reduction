@@ -13,5 +13,9 @@ class Settings:
                 "DATABASE_URL is missing. Configure it in backend/.env"
             )
 
+        self.MQTT_ENABLED = os.getenv(
+            "MQTT_ENABLED", "false"
+        ).strip().lower() in {"1", "true", "yes", "on"}
+
 
 settings = Settings()

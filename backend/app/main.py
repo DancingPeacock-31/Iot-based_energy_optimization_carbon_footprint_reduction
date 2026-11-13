@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException, Query
 from app.api.routes.optimization_engine import router as optimization_engine_router
 from app.api.routes.usage_clustering import router as usage_clustering_router
@@ -10,6 +11,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.core.database import engine, get_db
+from app.core.config import settings
+from app.services.mqtt_subscriber import (
+    start_mqtt_subscriber,
+    stop_mqtt_subscriber,
+)
 from app.models import Dataset, Device, Experiment, SensorReading, CarbonFactor, ModelRun, Prediction, CarbonEmission, AnomalyResult, OptimizationRecommendation
 from app.schemas import (
     DatasetCreate, DatasetUpdate, DatasetRead,
@@ -28,6 +34,24 @@ from app.schemas import (
 )
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Manage optional MQTT subscriber startup and shutdown."""
+
+    mqtt_started = False
+
+    try:
+        if settings.MQTT_ENABLED:
+            start_mqtt_subscriber()
+            mqtt_started = True
+
+        yield
+
+    finally:
+        if mqtt_started:
+            stop_mqtt_subscriber()
+
+
 app = FastAPI(
     title="IoT Energy Optimization & Carbon Footprint Reduction API",
     version="1.0.0",
@@ -35,6 +59,7 @@ app = FastAPI(
         "Backend API for energy usage, ML predictions, "
         "and carbon emissions tracking."
     ),
+    lifespan=lifespan,
 )
 
 from fastapi.middleware.cors import CORSMiddleware
