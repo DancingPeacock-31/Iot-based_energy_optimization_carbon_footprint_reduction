@@ -31,6 +31,7 @@ MQTT_HOST = os.getenv("MQTT_HOST", "127.0.0.1")
 MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 MQTT_USERNAME = os.getenv("MQTT_USERNAME", "energyflow")
 MQTT_PASSWORD = os.getenv("MQTT_PASSWORD")
+MQTT_TLS = os.getenv("MQTT_TLS", "false").strip().lower() in {"1", "true", "yes", "on"}
 
 # Existing physical ESP32 topic and device configuration.
 MQTT_TOPIC = os.getenv(
@@ -194,6 +195,8 @@ def start_mqtt_subscriber():
     )
 
     client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
+    if MQTT_TLS:
+        client.tls_set()
     client.on_connect = on_connect
     client.on_message = on_message
 

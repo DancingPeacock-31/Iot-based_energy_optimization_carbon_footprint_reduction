@@ -26,6 +26,7 @@ class MqttTelemetryPublisher:
         self.port = int(os.getenv("MQTT_PORT", "1883"))
         self.username = os.getenv("MQTT_USERNAME", "energyflow")
         self.password = os.getenv("MQTT_PASSWORD")
+        self.tls_enabled = os.getenv("MQTT_TLS", "false").strip().lower() in {"1", "true", "yes", "on"}
 
         self.topic = os.getenv(
             "MQTT_SIMULATOR_TOPIC",
@@ -55,6 +56,8 @@ class MqttTelemetryPublisher:
         )
 
         client.username_pw_set(self.username, self.password)
+        if self.tls_enabled:
+            client.tls_set()
         client.on_connect = self._on_connect
         client.on_disconnect = self._on_disconnect
 

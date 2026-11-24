@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import os
 from fastapi import FastAPI, Depends, HTTPException, Query
 from app.api.routes.optimization_engine import router as optimization_engine_router
 from app.api.routes.usage_clustering import router as usage_clustering_router
@@ -74,6 +75,11 @@ app.add_middleware(
         "http://127.0.0.1:5174",
         "http://localhost:5175",
         "http://127.0.0.1:5175",
+        *[
+            origin.strip().rstrip("/")
+            for origin in os.getenv("CORS_ORIGINS", "").split(",")
+            if origin.strip()
+        ],
     ],
     allow_credentials=True,
     allow_methods=["*"],

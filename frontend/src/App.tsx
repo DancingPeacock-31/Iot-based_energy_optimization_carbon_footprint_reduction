@@ -13,7 +13,7 @@ import {
 } from "recharts";
 import "./App.css";
 
-const API = "http://127.0.0.1:8002";
+const API = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8002").replace(/\/$/, "");
 
 type AnyRecord = Record<string, any>;
 type Page =
