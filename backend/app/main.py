@@ -6,6 +6,7 @@ from app.api.routes.anomaly_detection import router as anomaly_detection_router
 from app.api.routes.daily_summary import router as daily_summary_router
 from app.api.routes.carbon_emissions import router as carbon_router
 from app.api.routes.power_prediction import router as power_prediction_router
+from app.api.routes.simulator_ml import router as simulator_ml_router
 from sqlalchemy import select, func, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -69,6 +70,10 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -82,6 +87,7 @@ app.include_router(anomaly_detection_router)
 app.include_router(usage_clustering_router)
 app.include_router(daily_summary_router)
 app.include_router(power_prediction_router)
+app.include_router(simulator_ml_router)
 
 
 @app.get("/")

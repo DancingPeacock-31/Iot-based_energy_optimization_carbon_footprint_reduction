@@ -32,34 +32,68 @@ MQTT_PORT = int(os.getenv("MQTT_PORT", "1883"))
 MQTT_USERNAME = os.getenv("MQTT_USERNAME", "energyflow")
 MQTT_PASSWORD = os.getenv("MQTT_PASSWORD")
 
+# Existing physical ESP32 topic and device configuration.
 MQTT_TOPIC = os.getenv(
     "MQTT_TOPIC",
     "energyflow/esp32-01/telemetry",
 )
 DEVICE_ID = int(os.getenv("MQTT_DEVICE_ID", "2"))
 
+# Dedicated virtual simulator route.
+MQTT_SIMULATOR_TOPIC = os.getenv(
+    "MQTT_SIMULATOR_TOPIC",
+    "energyflow/simulator-01/telemetry",
+)
+SIMULATOR_DEVICE_ID = 4
+SIMULATOR_DATASET_ID = 4
 
-def save_reading(payload: dict) -> int:
-    """Validate and save one MQTT message to the existing table."""
+
+def prepare_reading_data(payload: dict, topic: str) -> dict:
+    """Normalize a message according to its trusted MQTT topic."""
+
+    if not isinstance(payload, dict):
+        raise ValueError("Telemetry payload must be a JSON object")
 
     data = dict(payload)
 
-    # Accept either timestamp or recorded_at from the ESP32.
+    if topic == MQTT_TOPIC:
+        # Preserve existing physical ESP32 behavior.
+        data["device_id"] = DEVICE_ID
+        data["data_source"] = "iot"
+        data["original_record"] = payload
+
+    elif topic == MQTT_SIMULATOR_TOPIC:
+        # Do not trust payload identity fields for simulator routing.
+        data["device_id"] = SIMULATOR_DEVICE_ID
+        data["dataset_id"] = SIMULATOR_DATASET_ID
+        data["data_source"] = "synthetic"
+
+        # Preserve the simulator's own structured metadata.
+        original_record = payload.get("original_record")
+        if not isinstance(original_record, dict):
+            raise ValueError(
+                "Simulator telemetry must contain an original_record object"
+            )
+        data["original_record"] = original_record
+
+    else:
+        raise ValueError(f"Unrecognized MQTT topic: {topic}")
+
+    # Accept either timestamp or recorded_at.
     if "recorded_at" not in data and "timestamp" in data:
         data["recorded_at"] = data.pop("timestamp")
 
-    # If the ESP32 does not provide a timestamp, use UTC now.
     if not data.get("recorded_at"):
         data["recorded_at"] = datetime.now(timezone.utc)
 
-    # The database device ID is numeric, not the MQTT client ID.
-    data["device_id"] = DEVICE_ID
-    data["data_source"] = "iot"
+    return data
 
-    # Preserve the original ESP32 message for debugging/auditing.
-    data["original_record"] = payload
 
-    # Validate against the backend's existing schema.
+def save_reading(payload: dict, topic: str) -> int:
+    """Validate and save one routed MQTT message."""
+
+    data = prepare_reading_data(payload, topic)
+
     validated = SensorReadingCreate.model_validate(data)
     values = validated.model_dump(exclude_none=True)
 
@@ -86,9 +120,21 @@ def on_connect(client, userdata, flags, reason_code, properties):
         logger.error("MQTT connection failed: %s", reason_code)
         return
 
+    if MQTT_TOPIC == MQTT_SIMULATOR_TOPIC:
+        logger.error(
+            "Physical and simulator MQTT topics must be different."
+        )
+        return
+
     logger.info("Connected to MQTT broker at %s:%s", MQTT_HOST, MQTT_PORT)
-    client.subscribe(MQTT_TOPIC, qos=1)
-    logger.info("Subscribed to %s", MQTT_TOPIC)
+
+    client.subscribe([
+        (MQTT_TOPIC, 1),
+        (MQTT_SIMULATOR_TOPIC, 1),
+    ])
+
+    logger.info("Subscribed to physical topic: %s", MQTT_TOPIC)
+    logger.info("Subscribed to simulator topic: %s", MQTT_SIMULATOR_TOPIC)
 
 
 def on_message(client, userdata, message):
@@ -98,11 +144,18 @@ def on_message(client, userdata, message):
         if not isinstance(payload, dict):
             raise ValueError("Telemetry payload must be a JSON object")
 
-        reading_id = save_reading(payload)
+        reading_id = save_reading(payload, message.topic)
+
+        routed_device_id = (
+            SIMULATOR_DEVICE_ID
+            if message.topic == MQTT_SIMULATOR_TOPIC
+            else DEVICE_ID
+        )
+
         logger.info(
             "Saved telemetry: reading_id=%s device_id=%s topic=%s",
             reading_id,
-            DEVICE_ID,
+            routed_device_id,
             message.topic,
         )
 
@@ -127,6 +180,11 @@ def start_mqtt_subscriber():
     if not MQTT_PASSWORD:
         raise RuntimeError(
             "MQTT_PASSWORD is missing. Configure it in backend/.env"
+        )
+
+    if MQTT_TOPIC == MQTT_SIMULATOR_TOPIC:
+        raise RuntimeError(
+            "Physical and simulator MQTT topics must be different."
         )
 
     client = mqtt.Client(

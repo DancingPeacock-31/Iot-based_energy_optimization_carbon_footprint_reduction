@@ -1,0 +1,597 @@
+{
+  "run_id": "20261122T172745093356Z",
+  "created_at_utc": "2026-11-22T17:27:45.100457+00:00",
+  "database": "iot_energy_db",
+  "device_id": 4,
+  "dataset_id": 4,
+  "dataset": {
+    "total_rows_fetched": 4884,
+    "anomaly_active_rows_excluded": 0,
+    "eligible_rows": 4884,
+    "training_rows": 3907,
+    "testing_rows": 977,
+    "timestamp_start_utc": "2026-11-21T12:36:37.593750+00:00",
+    "timestamp_end_utc": "2026-11-22T17:27:29.392337+00:00",
+    "training_end_utc": "2026-11-22T13:00:56.986860+00:00",
+    "testing_start_utc": "2026-11-22T13:01:01.989136+00:00",
+    "scenario_distribution": {
+      "normal": 4852,
+      "variable_loads": 32
+    }
+  },
+  "split": {
+    "method": "chronological",
+    "training_fraction": 0.8,
+    "testing_fraction": 0.2,
+    "shuffle": false
+  },
+  "experiments": {
+    "sensor_only": {
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend"
+      ],
+      "targets": [
+        "fan_power_w",
+        "led_power_w",
+        "motor_power_w",
+        "heater_power_w"
+      ]
+    },
+    "control_aware": {
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "fan_pwm_pct",
+        "led_level_pct",
+        "motor_state",
+        "heater_power_pct"
+      ],
+      "targets": [
+        "fan_power_w",
+        "led_power_w",
+        "motor_power_w",
+        "heater_power_w"
+      ]
+    }
+  },
+  "primary_evaluation": {
+    "sensor_only/linear_regression": {
+      "experiment": "sensor_only",
+      "model": "linear_regression",
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend"
+      ],
+      "metrics": {
+        "fan_power_w": {
+          "mae_w": 0.17092575336089072,
+          "rmse_w": 0.22183980765715208,
+          "r2": 0.8002179273967924
+        },
+        "led_power_w": {
+          "mae_w": 0.008408131466230831,
+          "rmse_w": 0.010491376321104424,
+          "r2": 0.9985207265536761
+        },
+        "motor_power_w": {
+          "mae_w": 0.4472584690352856,
+          "rmse_w": 0.5599445851350737,
+          "r2": 0.7635304130484459
+        },
+        "heater_power_w": {
+          "mae_w": 0.4626921099594884,
+          "rmse_w": 0.5678846372825986,
+          "r2": 0.8732527303639079
+        },
+        "motor_on_off": {
+          "accuracy": 0.5291709314227226,
+          "note": "Motor is considered ON when predicted power is greater than 0 W."
+        },
+        "macro_average": {
+          "mae_w": 0.2723211159554739,
+          "rmse_w": 0.34004010159898224
+        }
+      }
+    },
+    "sensor_only/random_forest": {
+      "experiment": "sensor_only",
+      "model": "random_forest",
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend"
+      ],
+      "metrics": {
+        "fan_power_w": {
+          "mae_w": 0.15739505632136538,
+          "rmse_w": 0.19852365839730365,
+          "r2": 0.8400065903427019
+        },
+        "led_power_w": {
+          "mae_w": 0.01827195421208502,
+          "rmse_w": 0.02341328780444154,
+          "r2": 0.9926327002811554
+        },
+        "motor_power_w": {
+          "mae_w": 0.013564059072966858,
+          "rmse_w": 0.08765614013251279,
+          "r2": 0.9942050475039118
+        },
+        "heater_power_w": {
+          "mae_w": 0.16709373431455943,
+          "rmse_w": 0.21646331024330545,
+          "r2": 0.981584353763199
+        },
+        "motor_on_off": {
+          "accuracy": 0.9437052200614124,
+          "note": "Motor is considered ON when predicted power is greater than 0 W."
+        },
+        "macro_average": {
+          "mae_w": 0.08908120098024418,
+          "rmse_w": 0.13151409914439086
+        }
+      }
+    },
+    "sensor_only/extra_trees": {
+      "experiment": "sensor_only",
+      "model": "extra_trees",
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend"
+      ],
+      "metrics": {
+        "fan_power_w": {
+          "mae_w": 0.15539242544929474,
+          "rmse_w": 0.20011679829149825,
+          "r2": 0.8374284126939422
+        },
+        "led_power_w": {
+          "mae_w": 0.014287482236460258,
+          "rmse_w": 0.018296477721338397,
+          "r2": 0.9955009738923454
+        },
+        "motor_power_w": {
+          "mae_w": 0.0074872057318351535,
+          "rmse_w": 0.03384716386250603,
+          "r2": 0.9991359681292142
+        },
+        "heater_power_w": {
+          "mae_w": 0.1607751608621673,
+          "rmse_w": 0.2031341649814774,
+          "r2": 0.9837824846044417
+        },
+        "motor_on_off": {
+          "accuracy": 0.8812691914022518,
+          "note": "Motor is considered ON when predicted power is greater than 0 W."
+        },
+        "macro_average": {
+          "mae_w": 0.08448556856993936,
+          "rmse_w": 0.11384865121420502
+        }
+      }
+    },
+    "control_aware/linear_regression": {
+      "experiment": "control_aware",
+      "model": "linear_regression",
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "fan_pwm_pct",
+        "led_level_pct",
+        "motor_state",
+        "heater_power_pct"
+      ],
+      "metrics": {
+        "fan_power_w": {
+          "mae_w": 2.1444520218482585e-16,
+          "rmse_w": 2.7624630912078906e-16,
+          "r2": 1.0
+        },
+        "led_power_w": {
+          "mae_w": 0.00023481524365663814,
+          "rmse_w": 0.0002791879768025741,
+          "r2": 0.9999989524447107
+        },
+        "motor_power_w": {
+          "mae_w": 3.0400379643416944e-15,
+          "rmse_w": 4.2402815738596046e-15,
+          "r2": 1.0
+        },
+        "heater_power_w": {
+          "mae_w": 6.370828147285215e-16,
+          "rmse_w": 8.222163427926017e-16,
+          "r2": 1.0
+        },
+        "motor_on_off": {
+          "accuracy": 0.5926305015353122,
+          "note": "Motor is considered ON when predicted power is greater than 0 W."
+        },
+        "macro_average": {
+          "mae_w": 5.870381091513243e-05,
+          "rmse_w": 6.979699420197821e-05
+        }
+      }
+    },
+    "control_aware/random_forest": {
+      "experiment": "control_aware",
+      "model": "random_forest",
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "fan_pwm_pct",
+        "led_level_pct",
+        "motor_state",
+        "heater_power_pct"
+      ],
+      "metrics": {
+        "fan_power_w": {
+          "mae_w": 0.028377862240625322,
+          "rmse_w": 0.03785855877625773,
+          "r2": 0.9941815714152314
+        },
+        "led_power_w": {
+          "mae_w": 0.029914924518987234,
+          "rmse_w": 0.04194475452555644,
+          "r2": 0.9763550257598772
+        },
+        "motor_power_w": {
+          "mae_w": 0.0020614124872087563,
+          "rmse_w": 0.031876809961256206,
+          "r2": 0.9992336363432942
+        },
+        "heater_power_w": {
+          "mae_w": 0.02321279746174954,
+          "rmse_w": 0.030287735461937394,
+          "r2": 0.9996394612245497
+        },
+        "motor_on_off": {
+          "accuracy": 0.9887410440122825,
+          "note": "Motor is considered ON when predicted power is greater than 0 W."
+        },
+        "macro_average": {
+          "mae_w": 0.02089174917714271,
+          "rmse_w": 0.035491964681251945
+        }
+      }
+    },
+    "control_aware/extra_trees": {
+      "experiment": "control_aware",
+      "model": "extra_trees",
+      "features": [
+        "temperature_c",
+        "humidity_pct",
+        "pressure_hpa",
+        "light_lux",
+        "occupancy",
+        "voltage_v",
+        "current_a",
+        "hour",
+        "day_of_week",
+        "month",
+        "is_weekend",
+        "fan_pwm_pct",
+        "led_level_pct",
+        "motor_state",
+        "heater_power_pct"
+      ],
+      "metrics": {
+        "fan_power_w": {
+          "mae_w": 0.02018506448144999,
+          "rmse_w": 0.030017365745569034,
+          "r2": 0.9963421768171862
+        },
+        "led_power_w": {
+          "mae_w": 0.02442628107382495,
+          "rmse_w": 0.03330793686693709,
+          "r2": 0.9850899535436656
+        },
+        "motor_power_w": {
+          "mae_w": 0.0004401228249774428,
+          "rmse_w": 0.0023431338750042486,
+          "r2": 0.9999958592462885
+        },
+        "heater_power_w": {
+          "mae_w": 0.012054185433808515,
+          "rmse_w": 0.018733906817891808,
+          "r2": 0.9998620648079409
+        },
+        "motor_on_off": {
+          "accuracy": 0.9457523029682702,
+          "note": "Motor is considered ON when predicted power is greater than 0 W."
+        },
+        "macro_average": {
+          "mae_w": 0.014276413453515224,
+          "rmse_w": 0.021100585826350545
+        }
+      }
+    }
+  },
+  "variable_load_stress_test": {
+    "status": "evaluated",
+    "rows": 32,
+    "training_source": "normal-operation readings from chronological training portion",
+    "test_scenario": "variable_loads",
+    "results": {
+      "sensor_only": {
+        "linear_regression": {
+          "metrics": {
+            "fan_power_w": {
+              "mae_w": 0.4415451417561982,
+              "rmse_w": 0.5440259145442765,
+              "r2": 0.24004613576993605
+            },
+            "led_power_w": {
+              "mae_w": 0.004802322287987035,
+              "rmse_w": 0.006007591534338387,
+              "r2": 0.9994140988043967
+            },
+            "motor_power_w": {
+              "mae_w": 2.1400379922055355,
+              "rmse_w": 2.474782516535972,
+              "r2": -5.221763559773581
+            },
+            "heater_power_w": {
+              "mae_w": 2.045708869449468,
+              "rmse_w": 2.2600798814474965,
+              "r2": 0.12395917577560323
+            },
+            "motor_on_off": {
+              "accuracy": 0.21875,
+              "note": "Motor is considered ON when predicted power is greater than 0 W."
+            },
+            "macro_average": {
+              "mae_w": 1.1580235814247972,
+              "rmse_w": 1.3212239760155209
+            }
+          }
+        },
+        "random_forest": {
+          "metrics": {
+            "fan_power_w": {
+              "mae_w": 0.4729158015252974,
+              "rmse_w": 0.6427842264628918,
+              "r2": -0.06090983145372064
+            },
+            "led_power_w": {
+              "mae_w": 0.17657435373263897,
+              "rmse_w": 0.2796226944492045,
+              "r2": -0.2693121100269946
+            },
+            "motor_power_w": {
+              "mae_w": 1.4116008928571406,
+              "rmse_w": 1.756636849753883,
+              "r2": -2.1347535460705993
+            },
+            "heater_power_w": {
+              "mae_w": 2.9140596484374974,
+              "rmse_w": 3.623763842949777,
+              "r2": -1.2521460004020861
+            },
+            "motor_on_off": {
+              "accuracy": 0.28125,
+              "note": "Motor is considered ON when predicted power is greater than 0 W."
+            },
+            "macro_average": {
+              "mae_w": 1.2437876741381437,
+              "rmse_w": 1.575701903403939
+            }
+          }
+        },
+        "extra_trees": {
+          "metrics": {
+            "fan_power_w": {
+              "mae_w": 0.5120720078124998,
+              "rmse_w": 0.6662226211099728,
+              "r2": -0.13969016824581515
+            },
+            "led_power_w": {
+              "mae_w": 0.18481963281250008,
+              "rmse_w": 0.24989518668773805,
+              "r2": -0.013769855287575572
+            },
+            "motor_power_w": {
+              "mae_w": 1.13489375,
+              "rmse_w": 1.4045294091794562,
+              "r2": -1.0040156050793572
+            },
+            "heater_power_w": {
+              "mae_w": 2.731634296874999,
+              "rmse_w": 3.30114363760184,
+              "r2": -0.8689841118748207
+            },
+            "motor_on_off": {
+              "accuracy": 0.21875,
+              "note": "Motor is considered ON when predicted power is greater than 0 W."
+            },
+            "macro_average": {
+              "mae_w": 1.1408549218749997,
+              "rmse_w": 1.4054477136447519
+            }
+          }
+        }
+      },
+      "control_aware": {
+        "linear_regression": {
+          "metrics": {
+            "fan_power_w": {
+              "mae_w": 2.4863791581175576e-14,
+              "rmse_w": 2.8986481609149967e-14,
+              "r2": 1.0
+            },
+            "led_power_w": {
+              "mae_w": 0.00011251632308022274,
+              "rmse_w": 0.00014491362703455214,
+              "r2": 0.999999659088192
+            },
+            "motor_power_w": {
+              "mae_w": 8.161261982328001e-15,
+              "rmse_w": 9.970047654283813e-15,
+              "r2": 1.0
+            },
+            "heater_power_w": {
+              "mae_w": 3.134298376394895e-14,
+              "rmse_w": 3.62048264861732e-14,
+              "r2": 1.0
+            },
+            "motor_on_off": {
+              "accuracy": 0.9375,
+              "note": "Motor is considered ON when predicted power is greater than 0 W."
+            },
+            "macro_average": {
+              "mae_w": 2.8129080786147694e-05,
+              "rmse_w": 3.622840677742837e-05
+            }
+          }
+        },
+        "random_forest": {
+          "metrics": {
+            "fan_power_w": {
+              "mae_w": 0.7785399052353899,
+              "rmse_w": 1.013198540171569,
+              "r2": -1.6359499691575876
+            },
+            "led_power_w": {
+              "mae_w": 0.38599611132530676,
+              "rmse_w": 0.44449527106629133,
+              "r2": -2.207435124404799
+            },
+            "motor_power_w": {
+              "mae_w": 0.5430000000000004,
+              "rmse_w": 1.062830183989898,
+              "r2": -0.14753828571428595
+            },
+            "heater_power_w": {
+              "mae_w": 0.9022043586647737,
+              "rmse_w": 1.5691524618796615,
+              "r2": 0.5777136422481867
+            },
+            "motor_on_off": {
+              "accuracy": 0.625,
+              "note": "Motor is considered ON when predicted power is greater than 0 W."
+            },
+            "macro_average": {
+              "mae_w": 0.6524350938063677,
+              "rmse_w": 1.0224191142768548
+            }
+          }
+        },
+        "extra_trees": {
+          "metrics": {
+            "fan_power_w": {
+              "mae_w": 0.6219438794642854,
+              "rmse_w": 0.7990028155240329,
+              "r2": -0.6392480344925837
+            },
+            "led_power_w": {
+              "mae_w": 0.2984955584077382,
+              "rmse_w": 0.36193701504715386,
+              "r2": -1.1266185202302008
+            },
+            "motor_power_w": {
+              "mae_w": 0.08662500000000145,
+              "rmse_w": 0.33968294040178126,
+              "r2": 0.8827839999999999
+            },
+            "heater_power_w": {
+              "mae_w": 1.5534308839285718,
+              "rmse_w": 2.347639991202906,
+              "r2": 0.054765065099810495
+            },
+            "motor_on_off": {
+              "accuracy": 0.53125,
+              "note": "Motor is considered ON when predicted power is greater than 0 W."
+            },
+            "macro_average": {
+              "mae_w": 0.6401238304501492,
+              "rmse_w": 0.9620656905439685
+            }
+          }
+        }
+      }
+    },
+    "caveat": "This is a small simulator scenario stress test, not a representative estimate of real-world generalization."
+  },
+  "deployment_models": {
+    "description": "All six candidates refitted on all eligible non-anomalous rows after evaluation. Use evaluation metrics from the chronological holdout, not training-set scores.",
+    "experiments": [
+      "sensor_only",
+      "control_aware"
+    ],
+    "models": [
+      "linear_regression",
+      "random_forest",
+      "extra_trees"
+    ]
+  },
+  "limitations": [
+    "All readings are synthetic simulator telemetry.",
+    "Anomaly-active readings are excluded from primary training.",
+    "Variable-load stress-test sample size may be small.",
+    "The chronological test set may not contain every scenario.",
+    "UTC timestamps are used for calendar-derived features.",
+    "Results do not establish real-hardware performance."
+  ]
+}

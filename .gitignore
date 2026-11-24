@@ -67,3 +67,8 @@ dist/
 
 # macOS
 .DS_Store
+# Timestamped local README backups
+*_backup_*.md
+
+# Local editor and redesign backups
+**/backups/
