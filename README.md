@@ -1,130 +1,347 @@
-# EnergyFlow — IoT-Based Energy Optimization and Carbon Footprint Reduction System
+# EnergyFlow — IoT-Based Energy Optimization and Carbon Footprint Reduction
 
-EnergyFlow is an experimental IoT and machine-learning platform for monitoring electrical energy consumption, analyzing usage patterns, estimating carbon emissions, and exploring energy optimization strategies.
+EnergyFlow is a simulator-driven IoT and machine-learning platform for monitoring electrical energy consumption, analyzing appliance usage, predicting power consumption, estimating carbon emissions, and exploring intelligent energy optimization strategies.
 
-The project combines a Python FastAPI backend, PostgreSQL database, React dashboard, and machine-learning workflows. Its planned hardware platform uses an ESP32 with sensors and low-voltage electrical loads.
+The project combines a **Virtual ESP32 simulator**, MQTT-based telemetry communication, a Python FastAPI backend, PostgreSQL database, machine-learning models, and a React dashboard.
 
-> **Project status:** Backend APIs, ML workflows, and the React dashboard are implemented. Physical ESP32 telemetry integration through MQTT is a planned development milestone. Historical and synthetic datasets must not be confused with live hardware measurements.
+The current implementation focuses on software simulation rather than requiring a physical ESP32 device. This allows the complete energy-monitoring and analytics workflow to be developed and tested in a controlled environment.
+
+> **Project status:** Backend APIs, PostgreSQL integration, simulator, MQTT subscriber implementation, ML workflows, and React dashboard have been developed. Local simulator telemetry ingestion has been tested. Cloud MQTT connectivity and complete frontend deployment are still being verified.
+
+---
 
 ## 1. Project Objectives
 
-- Monitor voltage, current, power, energy, and environmental conditions.
-- Develop an ESP32-based experimental energy-monitoring system.
-- Store and manage timestamped sensor readings.
-- Analyze energy usage patterns using machine learning.
-- Predict electrical power consumption.
-- Detect unusual power-consumption patterns.
-- Estimate carbon emissions using documented grid emission factors.
-- Generate optimization recommendations and estimated savings.
-- Present energy insights through a web dashboard.
+- Simulate electrical energy monitoring using a Virtual ESP32.
+- Generate timestamped sensor and appliance telemetry.
+- Transfer simulator telemetry through MQTT.
+- Store energy readings in PostgreSQL.
+- Predict individual appliance power consumption using multi-output machine learning.
+- Analyze historical and simulated energy consumption.
+- Detect anomalous energy usage.
+- Cluster energy usage patterns.
+- Forecast power consumption.
+- Estimate carbon emissions using grid emission factors.
+- Generate energy optimization recommendations.
+- Display energy insights through an interactive dashboard.
 
 ## 2. System Architecture
 
-### Current software architecture
+### Software architecture
 
 ```text
-Historical / Synthetic Data
-          |
-          v
-Data Preprocessing
-          |
-          v
-ML Training and Evaluation
-          |
-          v
-FastAPI Backend <----> PostgreSQL
-          |
-          v
-React + TypeScript Dashboard
-          |
-          v
-Energy Insights, Predictions,
-Carbon Estimates and Recommendations
+             Virtual ESP32 Simulator
+                       |
+                       v
+              Scenario Management
+                       |
+                       v
+                Sensor Simulation
+                       |
+                       v
+              Appliance Load Models
+                       |
+                       v
+                 MQTT Publisher
+                       |
+                       v
+                  MQTT Broker
+                       |
+                       v
+             FastAPI MQTT Subscriber
+                       |
+                       v
+               PostgreSQL Database
+                       |
+             +---------+---------+
+             |                   |
+             v                   v
+        ML Prediction       Energy Analytics
+             |                   |
+             +---------+---------+
+                       |
+                       v
+                FastAPI REST API
+                       |
+                       v
+               React + TypeScript
+                   Dashboard
 ```
 
-### Planned IoT architecture
+### Intended cloud architecture
 
-```text
-ESP32 + Sensors + Low-Voltage Loads
-                |
-                v
-             MQTT
-                |
-                v
-        FastAPI Telemetry Receiver
-                |
-                v
-           PostgreSQL
-                |
-                v
-       ML and Energy Analytics
-                |
-                v
-          React Dashboard
-```
+| Component | Platform | Purpose |
+|---|---|---|
+| Frontend | Vercel Hobby | React dashboard hosting |
+| Backend | Render Free | FastAPI application hosting |
+| Database | Neon Free | PostgreSQL database |
+| MQTT broker | EMQX Serverless | Simulator telemetry messaging |
+| Version control | GitHub | Source code and project history |
 
-The MQTT-based physical telemetry pipeline is planned and should not be considered operational until hardware-to-backend communication has been tested.
+Cloud MQTT connectivity and complete frontend integration remain under verification.
 
-## 3. Implemented Features
+## 3. Virtual ESP32 Simulator
 
-### Backend
+The project uses a software-based Virtual ESP32 instead of requiring physical hardware.
 
-The FastAPI backend provides functionality for:
+The simulator generates environmental readings, appliance states, and electrical measurements.
+
+### Simulator configuration
+
+| Property | Value |
+|---|---|
+| Device ID | 4 |
+| Dataset ID | 4 |
+| Device name | EnergyFlow Virtual ESP32 |
+| Data source | synthetic |
+| Environment | Software Simulation Environment |
+| MQTT topic | `energyflow/simulator-01/telemetry` |
+| Default interval | 5 seconds |
+
+### Simulated sensors
+
+- Temperature
+- Humidity
+- Atmospheric pressure
+- Ambient light
+- Occupancy
+
+### Simulated appliances
+
+- Fan
+- LED
+- Motor
+- Heater
+
+### Appliance power configuration
+
+| Appliance | Reference power |
+|---|---:|
+| Fan | 3 W |
+| LED | 1.2 W |
+| Motor | 2.4 W |
+| Heater | 18 W |
+
+These values represent simulator configuration assumptions, not independently measured physical appliance ratings.
+
+### Simulation scenarios
+
+| Scenario | Description |
+|---|---|
+| `normal` | Normal operating conditions |
+| `variable_loads` | Changing appliance loads |
+| `anomaly` | Simulated abnormal operating conditions |
+
+The simulator publishes telemetry containing sensor readings, appliance states, scenario information, and individual appliance power information.
+
+## 4. MQTT Communication
+
+The project uses MQTT for asynchronous telemetry communication.
+
+### Simulator telemetry flow
+
+1. The Virtual ESP32 generates sensor readings.
+2. The simulator calculates appliance operating states and power consumption.
+3. The MQTT publisher serializes the telemetry.
+4. The message is published to the simulator MQTT topic.
+5. The backend MQTT subscriber receives the message.
+6. The subscriber associates telemetry with simulator device ID 4 and dataset ID 4.
+7. The backend stores the reading in PostgreSQL.
+8. FastAPI endpoints expose the stored data to the dashboard.
+
+### MQTT environment configuration
+
+| Variable | Description |
+|---|---|
+| `MQTT_ENABLED` | Enables or disables MQTT integration |
+| `MQTT_HOST` | MQTT broker hostname |
+| `MQTT_PORT` | MQTT broker port |
+| `MQTT_USERNAME` | MQTT authentication username |
+| `MQTT_PASSWORD` | MQTT authentication password |
+| `MQTT_TLS` | Enables TLS communication |
+| `MQTT_TOPIC` | Primary MQTT topic |
+| `MQTT_SIMULATOR_TOPIC` | Simulator telemetry topic |
+
+Never commit actual MQTT credentials or environment files to GitHub.
+
+## 5. Backend Features
+
+The backend is developed using Python and FastAPI.
+
+Implemented functionality includes:
 
 - Device and sensor-reading management.
+- MQTT subscriber integration.
+- Dataset management.
 - Power prediction.
+- Simulator-specific appliance power prediction.
 - Anomaly detection.
 - Usage clustering.
-- Carbon-emission calculations and daily summaries.
+- Daily energy summaries.
+- Carbon-emission calculations.
 - Energy optimization recommendations.
-- Dataset and model-run management.
-- Prediction and experiment records.
+- Experiment and model-run management.
+- Prediction record management.
 
-### Machine Learning
+### Backend technologies
 
-The repository includes workflows for:
+- Python
+- FastAPI
+- SQLAlchemy
+- Pydantic
+- Paho MQTT
+- PostgreSQL
+- Psycopg
 
-- Data preprocessing and feature engineering.
+## 6. Machine Learning
+
+The project includes historical-data ML workflows and simulator-specific appliance power prediction.
+
+### Existing ML foundations
+
+The repository includes experiments and workflows involving:
+
 - Regression-based power prediction.
-- Per-device power-model experiments.
-- Artificial neural network regression.
+- Feature engineering and preprocessing.
+- Linear Regression.
+- Random Forest models.
+- Tree-based regression models.
+- Artificial neural network regression experiments.
 - CNN regression experiments.
 - Lag-based forecasting experiments.
 - Anomaly detection.
 - Usage clustering.
-- Model comparison and evaluation reports.
+- Model evaluation and comparison.
 
-### Frontend Dashboard
+### Simulator-specific multi-output ML
 
-The React dashboard provides pages for:
+A dedicated simulator appliance power prediction pipeline predicts four appliance power outputs simultaneously.
 
-- Dashboard overview.
-- Device management.
-- Energy monitoring.
-- Carbon analysis.
-- Optimization scenarios.
-- Power forecasts.
-- Anomaly alerts.
-- Reports and settings.
-
-The dashboard communicates with the FastAPI backend.
-
-## 4. Technology Stack
-
-| Area | Technologies |
+| Target | Prediction |
 |---|---|
-| Microcontroller | ESP32 (planned hardware integration) |
-| Sensors | INA219, BMP280, BH1750, PIR |
-| Backend | Python, FastAPI |
-| Database | PostgreSQL |
-| Frontend | React, TypeScript, Vite |
-| Data processing | Pandas, NumPy |
-| Machine learning | Scikit-learn |
-| Deep learning experiments | TensorFlow / Keras |
-| Communication | MQTT (planned integration) |
-| Version control | Git and GitHub |
+| `fan_power_w` | Fan power consumption |
+| `led_power_w` | LED power consumption |
+| `motor_power_w` | Motor power consumption |
+| `heater_power_w` | Heater power consumption |
 
-## 5. Repository Structure
+Two feature configurations are evaluated.
+
+**Sensor-only model**
+- Uses environmental and sensor-related features.
+
+**Control-aware model**
+- Uses sensor features and appliance control-state information.
+- Includes fan PWM, LED level, motor state, and heater power percentage.
+
+### Evaluated algorithms
+
+- Linear Regression
+- Random Forest Regressor
+- Extra Trees Regressor
+
+The training workflow includes:
+
+- Dataset extraction from PostgreSQL.
+- Preprocessing and feature selection.
+- Training and evaluation.
+- Train/test splitting.
+- Variable-load stress testing.
+- Model comparison.
+- Deployment artifact generation.
+
+The selected deployment model uses a control-aware Linear Regression configuration with four prediction targets.
+
+The simulator inference pipeline exposes model information and latest appliance predictions through dedicated FastAPI endpoints.
+
+> Model performance on synthetic data should not be interpreted as proof of generalization to real physical appliances.
+
+## 7. Frontend Dashboard
+
+The frontend is developed using React, TypeScript, and Vite.
+
+| Module | Functionality |
+|---|---|
+| Dashboard | Energy overview and simulator telemetry |
+| Devices | Device information and monitoring |
+| Energy | Energy consumption analysis |
+| Carbon | Carbon-emission analysis |
+| Optimization | Energy optimization recommendations |
+| Forecast | Measured versus predicted appliance power |
+| Alerts | Anomaly and alert information |
+| Reports | Energy and analytics reports |
+| Settings | Application configuration |
+
+### Simulator dashboard integration
+
+The dashboard includes simulator-related monitoring functionality:
+
+- Simulator device status.
+- Telemetry reading counts.
+- Appliance power information.
+- Measured versus predicted power comparisons.
+- Periodic API data refresh.
+
+### Frontend technologies
+
+- React
+- TypeScript
+- Vite
+- Recharts
+- Lucide React
+- CSS
+
+## 8. Database Architecture
+
+The project uses PostgreSQL for persistent storage.
+
+The database includes tables and views for:
+
+- Devices
+- Datasets
+- Sensor readings
+- Experiments
+- Model runs
+- Predictions
+- Anomaly results
+- Carbon emissions
+- Carbon factors
+- Optimization recommendations
+
+The simulator uses:
+
+| Property | Value |
+|---|---|
+| Device ID | 4 |
+| Dataset ID | 4 |
+| Data source | synthetic |
+
+Simulator readings retain structured telemetry information, including scenario and appliance-related information.
+
+Power is represented in watts (W), and energy is represented in watt-hours (Wh).
+
+## 9. Technology Stack
+
+| Category | Technology |
+|---|---|
+| Programming language | Python |
+| Backend | FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| MQTT communication | Paho MQTT |
+| MQTT broker | EMQX |
+| Frontend | React |
+| Frontend language | TypeScript |
+| Build tool | Vite |
+| Data processing | NumPy, Pandas |
+| Machine learning | Scikit-learn |
+| Model persistence | Joblib |
+| Visualization | Recharts |
+| Version control | Git, GitHub |
+| Backend hosting | Render |
+| Database hosting | Neon |
+| Frontend hosting | Vercel |
+
+## 10. Repository Structure
 
 ```text
 iot-energy-optimization-carbon-footprint-reduction/
@@ -134,9 +351,12 @@ iot-energy-optimization-carbon-footprint-reduction/
 │   │   ├── api/
 │   │   │   └── routes/
 │   │   ├── core/
+│   │   ├── services/
 │   │   └── main.py
+│   ├── database/
 │   ├── scripts/
-│   └── tests/
+│   ├── tests/
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── public/
@@ -144,12 +364,10 @@ iot-energy-optimization-carbon-footprint-reduction/
 │   ├── package.json
 │   └── README.md
 │
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   ├── sample/
-│   ├── schemas/
-│   └── README.md
+├── iot/
+│   └── simulator/
+│       ├── mqtt/
+│       └── run.py
 │
 ├── ml/
 │   ├── evaluation/
@@ -158,23 +376,30 @@ iot-energy-optimization-carbon-footprint-reduction/
 │   ├── reports/
 │   └── training/
 │
-├── iot/
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   ├── sample/
+│   └── schemas/
+│
 ├── experiments/
 ├── docs/
 └── README.md
 ```
 
-Some directories represent planned hardware and experiment documentation and may still be under development.
+This is a representative structure. Individual directories contain additional implementation and experiment files.
 
-## 6. Backend Setup
+## 11. Local Development Setup
 
-### Requirements
+### Prerequisites
 
-- Python compatible with the backend dependencies.
-- PostgreSQL.
-- A configured database and environment variables.
+- Git
+- Python compatible with backend dependencies
+- PostgreSQL
+- Node.js and npm
+- An MQTT broker when testing MQTT communication
 
-### Start the backend
+### Backend setup
 
 From the project root:
 
@@ -182,17 +407,19 @@ From the project root:
 cd backend
 ```
 
-Activate the existing virtual environment:
+Activate the virtual environment:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Install dependencies if needed:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
+
+Configure the required environment variables using your local environment configuration.
 
 Start FastAPI:
 
@@ -200,26 +427,26 @@ Start FastAPI:
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8002
 ```
 
-Backend URL:
+Backend:
 
 ```text
 http://127.0.0.1:8002
 ```
 
-Interactive API documentation:
+API documentation:
 
 ```text
 http://127.0.0.1:8002/docs
 ```
 
-Ensure PostgreSQL is running and the backend database configuration is set before starting the application.
+Ensure PostgreSQL is running and the database configuration is valid.
 
-## 7. Frontend Setup
+### Frontend setup
 
-Open another Terminal window:
+Open another terminal:
 
 ```bash
-cd ~/Downloads/iot-energy-optimization-carbon-footprint-reduction/frontend
+cd frontend
 ```
 
 Install dependencies:
@@ -228,26 +455,54 @@ Install dependencies:
 npm install
 ```
 
-Start the development server:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Frontend URL:
+The Vite development server will display its local URL, typically:
 
 ```text
 http://localhost:5173
 ```
 
-Keep the backend running separately on port `8002`.
+### Run the Virtual ESP32 simulator
 
-## 8. API Overview
+From the project root:
 
-The backend includes the following API groups:
+```bash
+backend/.venv/bin/python -u -m iot.simulator.run \
+  --scenario normal \
+  --interval 5 \
+  --mqtt
+```
+
+Other available scenarios:
+
+```bash
+backend/.venv/bin/python -u -m iot.simulator.run \
+  --scenario variable_loads \
+  --interval 5 \
+  --mqtt
+```
+
+```bash
+backend/.venv/bin/python -u -m iot.simulator.run \
+  --scenario anomaly \
+  --interval 5 \
+  --mqtt
+```
+
+The MQTT broker must be configured and accessible before starting MQTT publishing.
+
+## 12. API Overview
+
+The backend provides API groups for the following functionality:
 
 | API group | Purpose |
 |---|---|
+| `/health` | Backend health check |
 | `/devices` | Device management |
 | `/sensor-readings` | Sensor-reading records |
 | `/datasets` | Dataset management |
@@ -257,139 +512,153 @@ The backend includes the following API groups:
 | `/ml/anomaly/predict` | Anomaly detection |
 | `/ml/clustering/predict` | Usage clustering |
 | `/carbon-emissions` | Carbon-emission records |
-| `/carbon/calculate/latest` | Carbon calculation |
+| `/carbon/calculate/latest` | Latest carbon calculation |
 | `/carbon/daily-summary` | Daily carbon summary |
 | `/optimization/generate` | Optimization recommendations |
 | `/optimization-recommendations` | Recommendation records |
+| `/ml/simulator-appliances/model-info` | Simulator model information |
+| `/ml/simulator-appliances/latest` | Latest simulator appliance predictions |
 
-For the exact request fields and response formats, use the running application's OpenAPI documentation at `/docs`.
+For exact request formats and response schemas, use the application's OpenAPI documentation at `/docs`.
 
-## 9. Energy and Carbon Calculations
+## 13. Energy and Carbon Calculations
 
-Energy consumption can be estimated from measured power and elapsed time:
+Energy consumption can be estimated from power and elapsed time:
 
 ```text
 energy_Wh = power_W * elapsed_seconds / 3600
 ```
 
-Associated carbon emissions can be estimated using:
+Energy conversion:
+
+```text
+energy_kWh = energy_Wh / 1000
+```
+
+Carbon emissions:
 
 ```text
 carbon_kgCO2e =
     energy_kWh * grid_emission_factor_kgCO2e_per_kWh
 ```
 
-Emission factors must be documented with their source, geography, and year.
+Emission factors should be documented with their source, geography, and year.
 
-An estimated carbon value is not a direct sensor measurement. Optimization savings are estimates until verified through controlled experiments using measured baseline and post-optimization consumption.
+Carbon-emission values are estimates based on energy consumption and the selected emission factor. They are not direct sensor measurements.
 
-## 10. Dataset and Model Evaluation
+Optimization savings are estimates until validated using controlled baseline and post-optimization measurements.
 
-The project includes historical energy data, processed datasets, synthetic telemetry examples, and model evaluation reports.
+## 14. Dataset and Model Evaluation
 
-The UCI Appliances Energy Prediction dataset is historical household energy data. It does not represent live measurements from the project's physical ESP32 loads.
+The project uses historical energy datasets and synthetic simulator telemetry.
 
-Model results must be reported with their dataset, preprocessing method, chronological split, features, target, and evaluation metrics.
+The UCI Appliances Energy Prediction dataset is historical household energy data. It must not be confused with the simulator's individual appliance power measurements.
 
-Do not claim that historical or synthetic dataset performance proves generalization to the physical prototype.
+Simulator-specific training data is extracted from the PostgreSQL simulator dataset.
 
-Refer to:
+The model evaluation process includes:
 
-- `data/README.md`
-- `data/schemas/real_telemetry_schema.json`
-- `ml/reports/`
-- `ml/evaluation/`
+- Data preprocessing.
+- Feature selection.
+- Training and testing splits.
+- Multiple algorithm comparisons.
+- Multi-output prediction evaluation.
+- Variable-load stress testing.
 
-## 11. Testing
+Model performance reports should identify:
 
-Run backend tests from the project root:
+- Dataset and sample size.
+- Feature configuration.
+- Prediction targets.
+- Training and testing methodology.
+- Evaluation metrics.
+- Model artifacts and experiment identifiers.
+
+Synthetic data performance does not establish real-world appliance accuracy.
+
+## 15. Testing and Validation
+
+### Backend tests
+
+From the project root:
 
 ```bash
 cd backend
 .venv/bin/python -m pytest -q
 ```
 
-The latest recorded test run completed with:
+A previous backend test run completed successfully. Run the command again after subsequent code changes to verify the current repository state.
 
-```text
-187 passed
-```
-
-Frontend production build:
+### Frontend production build
 
 ```bash
 cd frontend
 npm run build
 ```
 
-The latest recorded frontend build completed successfully. Vite reported a bundle-size warning that can be addressed through future code splitting.
+The previously recorded frontend production build completed successfully. Vite reported a bundle-size warning that can be addressed through future code splitting.
 
-## 12. Hardware Platform
+### Deployment validation
 
-The planned prototype uses:
+The cloud deployment requires verification of:
 
-- ESP32 development board.
-- INA219 voltage/current/power sensor.
-- BMP280 temperature and pressure sensor.
-- BH1750 ambient-light sensor.
-- PIR motion sensor.
-- LED lighting load.
-- DC fan.
-- Small DC motor.
-- Appropriate low-voltage load drivers and power supplies.
+1. Render backend startup.
+2. PostgreSQL connectivity.
+3. MQTT broker connectivity.
+4. Simulator telemetry ingestion.
+5. Database persistence.
+6. API responses.
+7. Frontend-to-backend communication.
 
-A separate low-voltage heating element and independent thermal protection are still required if the heating-control experiment is to use a real heater.
+## 16. Deployment Architecture and Status
 
-The current hardware inventory and final circuit design must be verified before assembly.
+The intended deployment architecture uses free-tier services.
 
-### Safety
+| Component | Provider | Current status |
+|---|---|---|
+| Source code | GitHub | Repository pushed |
+| Backend | Render Free | Build succeeds; startup verification pending |
+| Database | Neon Free | Database configured; credential security update required |
+| MQTT broker | EMQX Serverless | Broker configured; cloud connection verification pending |
+| Frontend | Vercel Hobby | Deployment and integration verification pending |
 
-- Use low-voltage DC experimental circuits.
-- Never drive motors or other loads directly from ESP32 GPIO pins.
-- Verify voltage, current, polarity, and component ratings.
-- Use appropriately rated drivers, fuses, wiring, and connectors.
-- Do not use solderless breadboards for high-current load paths.
-- Provide independent thermal protection for any heating experiment.
-- Do not connect homemade experimental circuits directly to mains electricity.
+Deployment availability, quotas, and service limits are subject to provider policies.
 
-## 13. Planned MQTT and ESP32 Integration
+No paid upgrades are required by the intended architecture.
 
-The planned communication flow is:
+## 17. Current Limitations
 
-1. ESP32 collects sensor and load measurements.
-2. ESP32 publishes telemetry through MQTT.
-3. A backend MQTT subscriber validates incoming messages.
-4. Validated readings are stored in PostgreSQL.
-5. The dashboard retrieves updated readings through FastAPI.
-6. Control commands are sent to the ESP32 through MQTT.
-7. The ESP32 validates commands and publishes acknowledgements.
+- Cloud MQTT connectivity is not yet confirmed.
+- Complete cloud simulator-to-database ingestion still requires end-to-end verification.
+- Frontend cloud deployment and integration require final validation.
+- The simulator uses synthetic sensor and appliance measurements.
+- Model accuracy on synthetic data does not prove accuracy on physical appliances.
+- Carbon estimates depend on configured grid emission factors.
+- Optimization savings are estimates rather than independently verified savings.
+- Long-term simulator operation and cloud service availability depend on hosting provider limits.
 
-The MQTT broker, firmware, telemetry subscriber, and command/acknowledgement workflow require implementation and end-to-end testing.
+## 18. Remaining Development Milestones
 
-## 14. Current Limitations
+- Complete cloud MQTT broker connectivity.
+- Verify authenticated TLS communication.
+- Verify simulator telemetry ingestion into Neon PostgreSQL.
+- Validate deployed simulator ML endpoints.
+- Complete Vercel frontend deployment.
+- Verify dashboard modules against the deployed backend.
+- Improve dashboard responsiveness and data visualization.
+- Expand simulator scenarios and model evaluation.
+- Improve deployment and operational documentation.
 
-- Physical ESP32-to-backend MQTT integration is not yet confirmed as operational.
-- Historical and synthetic datasets are not live hardware telemetry.
-- ML evaluation results on historical data do not establish real-world device performance.
-- Carbon estimates depend on the selected emission factor.
-- Optimization recommendations represent estimated savings, not verified savings.
-- One INA219 measures one selected load at a time; independent simultaneous measurement requires additional suitable measurement channels.
-- The BMP280 does not measure humidity.
-- Real heater integration requires suitable hardware and independent thermal protection.
+## 19. Security Considerations
 
-## 15. Future Work
+- Never commit `.env` files or credentials.
+- Use environment variables for database and MQTT configuration.
+- Use TLS for cloud MQTT connections.
+- Restrict database and broker credentials.
+- Rotate credentials if they are exposed.
+- Avoid including private database URLs in logs, screenshots, or public documentation.
 
-- Complete ESP32 firmware and sensor integration.
-- Implement MQTT telemetry publishing and backend ingestion.
-- Implement MQTT device-control commands and acknowledgements.
-- Validate all four experimental loads.
-- Collect real hardware telemetry.
-- Retrain and evaluate models using real experimental data.
-- Validate optimization recommendations through controlled experiments.
-- Improve dashboard data freshness and device status monitoring.
-- Add deployment, security, and operational documentation.
-
-## 16. Project Repository
+## 20. Project Repository
 
 GitHub:
 
